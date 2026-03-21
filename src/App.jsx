@@ -479,6 +479,7 @@ function SettingsModal({ onClose }) {
 
   // Message state
   const [message, setMessage] = useState(null)
+  const [showScheduleModal, setShowScheduleModal] = useState(false)
 
   // Save connected services to localStorage
   useEffect(() => {
@@ -569,6 +570,7 @@ function SettingsModal({ onClose }) {
   }, [showMessage])
 
   return (
+    <>
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
       <div className="bg-[var(--color-bg-modal)] rounded-2xl w-full max-w-md max-h-[85vh] overflow-hidden shadow-2xl transition-colors duration-300">
         <div className="p-5 border-b border-[var(--color-border)]">
@@ -872,11 +874,7 @@ function SettingsModal({ onClose }) {
                   </div>
                 </div>
                 <button
-                  onClick={() => {
-                    const saved = localStorage.getItem('weeklySchedule')
-                    const schedule = saved ? JSON.parse(saved) : weeklySchedule
-                    alert(`Your schedule has ${Object.values(schedule).reduce((acc, day) => acc + day.classes.length, 0)} classes this week`)
-                  }}
+                  onClick={() => setShowScheduleModal(true)}
                   className="px-3 py-1.5 text-sm font-medium bg-indigo-500 text-white rounded-lg hover:bg-indigo-600 transition-colors"
                 >
                   View Schedule
@@ -902,6 +900,72 @@ function SettingsModal({ onClose }) {
               <p className="text-sm text-[var(--color-text-secondary)]">Your assignments, clear. Built with 💜 for students.</p>
             </div>
           </div>
+        </div>
+      </div>
+    </div>
+    {showScheduleModal && (
+      <ScheduleModal onClose={() => setShowScheduleModal(false)} />
+    )}
+    </>
+  )
+}
+
+function ScheduleModal({ onClose }) {
+  const saved = localStorage.getItem('weeklySchedule')
+  const schedule = saved ? JSON.parse(saved) : weeklySchedule
+  const days = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
+  const dayLabels = { monday: 'Mon', tuesday: 'Tue', wednesday: 'Wed', thursday: 'Thu', friday: 'Fri', saturday: 'Sat', sunday: 'Sun' }
+
+  return (
+    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[60] flex items-end sm:items-center justify-center p-4">
+      <div className="bg-[var(--color-bg-modal)] rounded-2xl w-full max-w-md max-h-[85vh] overflow-hidden shadow-2xl transition-colors duration-300">
+        <div className="p-5 border-b border-[var(--color-border)] flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-indigo-500/10 rounded-xl flex items-center justify-center">
+              <svg className="w-5 h-5 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <div>
+              <h2 className="text-xl font-semibold text-[var(--color-text-primary)]">Weekly Timetable</h2>
+              <p className="text-sm text-[var(--color-text-secondary)]">
+                {Object.values(schedule).reduce((acc, day) => acc + day.classes.length, 0)} classes this week
+              </p>
+            </div>
+          </div>
+          <button onClick={onClose} className="text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)] p-1 -mr-1">
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <div className="overflow-y-auto max-h-[calc(85vh-80px)] p-5 space-y-4">
+          {days.map(day => {
+            const dayData = schedule[day]
+            const hasClasses = dayData && dayData.classes && dayData.classes.length > 0
+            return (
+              <div key={day}>
+                <h3 className="text-xs font-semibold text-[var(--color-text-muted)] uppercase tracking-wider mb-2">
+                  {day.charAt(0).toUpperCase() + day.slice(1)}
+                </h3>
+                {hasClasses ? (
+                  <div className="space-y-2">
+                    {dayData.classes.map((cls, i) => (
+                      <div key={i} className="flex items-center gap-3 p-3 bg-[var(--color-bg-gray)] rounded-xl">
+                        <div className="w-2 h-2 rounded-full bg-indigo-500 flex-shrink-0" />
+                        <div className="flex-1 min-w-0">
+                          <p className="font-medium text-sm text-[var(--color-text-primary)] truncate">{cls.name}</p>
+                        </div>
+                        <p className="text-xs text-[var(--color-text-muted)] flex-shrink-0">{cls.start}–{cls.end}</p>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-sm text-[var(--color-text-muted)] italic px-1">No classes</p>
+                )}
+              </div>
+            )
+          })}
         </div>
       </div>
     </div>
