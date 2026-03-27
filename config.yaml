@@ -1,0 +1,21 @@
+exchange:
+  id: binance          # Exchange ID (binance, coinbase, kraken, kucoin, etc.)
+  sandbox: false       # Set to true to use the exchange's testnet
+
+strategy:
+  symbols:
+    - BTC/USDT
+    - ETH/USDT
+  timeframe: 1h        # Candle timeframe: 1m, 5m, 15m, 30m, 1h, 4h, 1d
+  lookback_periods: 20 # Number of candles to compute mean/std over
+  entry_z_score: -2.0  # Buy when z-score drops below this (price is 2 std devs below mean)
+  exit_z_score: 0.5    # Sell when z-score rises above this (price has reverted to mean)
+  stop_loss_pct: 0.03  # 3% stop loss from entry price
+
+risk:
+  max_position_pct: 0.05  # Maximum % of portfolio to allocate per position
+  max_open_positions: 3   # Maximum number of concurrent open positions
+
+logging:
+  level: INFO
+  file: trades.log
